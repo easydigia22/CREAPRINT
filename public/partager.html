@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreaPrint Marrakech · Design &amp; Impression</title>
+  <meta property="og:title" content="CreaPrint Marrakech · Design &amp; Impression">
+  <meta property="og:image" content="https://creaprint.vercel.app/creaprint-marrakech.jpg">
+  <meta property="og:image:secure_url" content="https://creaprint.vercel.app/creaprint-marrakech.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="L’enseigne de CreaPrint à Marrakech">
+  <meta property="og:url" content="https://creaprint.vercel.app/partager.html">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Cartes de visite, menus, enseignes et impression grand format à Marrakech. Demandez votre devis en ligne.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://creaprint.vercel.app/creaprint-marrakech.jpg">
+  <meta name="robots" content="noindex">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f5f5f1;color:#151515;font:16px/1.45 system-ui,sans-serif;display:grid;place-items:center;min-height:100svh;padding:16px}
+    main{max-width:460px;width:100%;background:white;box-shadow:0 12px 50px #24345112;border-radius:20px;overflow:hidden}
+    img{display:block;width:100%;height:auto}
+    section{padding:clamp(16px,5vw,26px)}
+    small{font:bold 11px/1.4 system-ui;letter-spacing:.15em;color:#475262}
+    h1{font-size:clamp(23px,6.8vw,31px);line-height:1.15;letter-spacing:-.045em;margin:5px 0}
+    a,button{color:inherit;cursor:pointer;text-underline-offset:3px}
+    button{border:0;background:none;padding:0;font:inherit;font-weight:650}
+    #link{display:inline-block;color:#245d7e;margin:3px 0 20px;overflow-wrap:anywhere}
+    #share{display:flex;align-items:center;justify-content:center;gap:9px;background:#17191b;border-radius:12px;color:white;width:100%;padding:15px 8px;font-size:clamp(14px,4.1vw,17px)}
+    #share:disabled{background:#556372}
+    svg{flex-shrink:0;color:#64c4f1}
+    p{font-size:14px;color:#495461;margin:12px 0 17px}
+    footer{border-top:1px solid #dedfe2;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px}
+    footer>*{padding:10px 0;font-size:14px;font-weight:600;text-decoration:underline}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/"><img src="/creaprint-marrakech.jpg" width="1200" height="630" alt="Découvrir CreaPrint Marrakech"></a>
+    <section>
+      <small>DESIGN &amp; IMPRESSION</small>
+      <h1>CreaPrint Marrakech</h1>
+      <a id="link" href="https://creaprint.vercel.app/">https://creaprint.vercel.app/</a>
+      <button id="share" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+        </svg>
+        Partager la photo et le lien
+      </button>
+      <p id="hint" role="status">Choisis WhatsApp, puis vérifie que le lien figure dans la légende avant l’envoi.</p>
+      <footer>
+        <button id="copy">Copier le lien</button>
+        <a href="/creaprint-marrakech.jpg" download="CreaPrint-Marrakech.jpg">Télécharger la photo</a>
+      </footer>
+    </section>
+  </main>
+  <script>
+    const link = document.querySelector('#link');
+    const share = document.querySelector('#share');
+    const hint = document.querySelector('#hint');
+    const manual = 'Copie le lien, télécharge la photo puis colle le lien dans sa légende sur WhatsApp.';
+    function fallback() {
+      share.style.display = 'none';
+      hint.textContent = manual;
+    }
+    async function prepare() {
+      if (!navigator.share || !navigator.canShare) return fallback();
+      const response = await fetch('/creaprint-marrakech.jpg');
+      if (!response.ok) return fallback();
+      const blob = await response.blob();
+      if (blob.type !== 'image/jpeg' || !blob.size) return fallback();
+      const photo = new File([blob], 'CreaPrint-Marrakech.jpg', {type: blob.type});
+      const message = {files: [photo], text: link.href};
+      if (!navigator.canShare(message)) return fallback();
+      share.onclick = async () => {
+        share.disabled = true;
+        try {
+          await navigator.share(message);
+        } catch (err) {
+          if (err.name !== 'AbortError') hint.textContent = manual;
+        } finally {
+          share.disabled = false;
+        }
+      };
+      share.disabled = false;
+    }
+    document.querySelector('#copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link.href);
+        hint.textContent = 'Lien copié. Tu peux le coller dans la légende de la photo sur WhatsApp.';
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(link);
+        hint.textContent = 'Appuie longuement sur le lien sélectionné pour le copier.';
+      }
+    };
+    prepare().catch(fallback);
+  </script>
+</body>
+</html>
